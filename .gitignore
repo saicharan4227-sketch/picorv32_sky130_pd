@@ -1,0 +1,27 @@
+# SkyWater 130nm PDK collateral (install via open_pdks / volare)
+*.lef
+*.tlef
+*.lib
+
+# EDA / Quartus / ModelSim temporary & project files
+db/
+incremental_db/
+work/
+output_files/
+*.qpf
+*.qsf
+*.qws
+*.mpf
+*.wlf
+*.vcd
+*.done
+*.bak
+*.tmp
+*.log~
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.vscode/
