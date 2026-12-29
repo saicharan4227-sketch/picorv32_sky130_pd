@@ -2,7 +2,7 @@
 
 Physical design implementation of the open-source **PicoRV32** RISC-V (RV32I) processor core targeting the **SkyWater 130nm (`sky130_fd_sc_hd`)** standard-cell library using the open-source **OpenLane / OpenROAD** RTL-to-GDSII flow.
 
-This repository presents the baseline implementation artifacts, static timing report, placed/routed DEF, layout captures, and an honest technical summary of open timing and routing items.
+This repository packages the RTL source, testbench, baseline placed/routed DEF, OpenROAD/OpenSTA timing report, KLayout and OpenROAD visual proofs, RTL simulation waveforms, and an honest technical summary suitable for physical design review.
 
 ---
 
@@ -10,7 +10,9 @@ This repository presents the baseline implementation artifacts, static timing re
 
 - **Design:** PicoRV32 (RISC-V RV32I processor core)
 - **Process / PDK:** SkyWater 130nm (`sky130`, `sky130_fd_sc_hd` high-density standard cells)
-- **Flow / EDA:** OpenLane / OpenROAD (integrated OpenSTA timing engine; build `b16bda7e82721d10566ff7e2b68f1ff0be9f9e38` recorded in the timing report)
+- **Physical Design / STA:** OpenLane / OpenROAD (integrated OpenSTA; build `b16bda7e82721d10566ff7e2b68f1ff0be9f9e38` recorded in the timing report)
+- **Layout Inspection:** KLayout 0.30.0
+- **RTL Simulation:** GTKWave & ModelSim Intel FPGA Starter Edition 10.5b
 - **Layout Export Script:** OpenROAD GUI Tcl (`scripts/export.tcl`)
 - **RTL Schematic Reference:** Intel Quartus Prime 17.1 RTL Viewer (`docs/rtl_schematic_quartus.pdf`, schematic export only — not used for Sky130 ASIC implementation)
 
@@ -28,6 +30,7 @@ This repository presents the baseline implementation artifacts, static timing re
 | **Setup WNS** | –1.10 ns (critical path slack: –1.096 ns) | Provided / `picorv32_sta.rpt` |
 | **Setup TNS** | –44.85 ns | Provided / `picorv32_sta.rpt` |
 | **Hold Timing** | Meeting (+0.413 ns reported min-path slack) | Provided / `picorv32_sta.rpt` |
+| **Setup Clock Skew** | –0.01 ns | `picorv32_sta.rpt` |
 | **Standard-Cell Rows** | 143 (`unithd`) | `picorv32_100mhz.def` |
 | **DEF Components** | 8,570 | `picorv32_100mhz.def` |
 | **DEF I/O Pins** | 409 | `picorv32_100mhz.def` |
@@ -58,8 +61,13 @@ picorv32_sky130_pd/
 │   │   └── picorv32_100mhz.def            # Baseline routed DEF (410.68 µm × 410.68 µm)
 │   └── final_gds/                         # Reserved for final GDSII output (.gitkeep)
 ├── proofs/
-│   ├── 01_openroad_layout_density.png     # OpenROAD layout / routing density capture
-│   └── 02_openroad_routed_layout.png      # OpenROAD routed layout capture
+│   ├── 01_full_layout_klayout.png         # Full-die layout in KLayout 0.30.0
+│   ├── 02_openroad_placement_power.png    # OpenROAD placement & power/ground/clock view
+│   ├── 03_detailed_routing_klayout.png    # Zoomed detailed routing (met2–met4) in KLayout
+│   ├── 04_timing_report_opensta.png       # OpenSTA min-path hold check & WNS/TNS summary
+│   ├── 05_openroad_routed_gui.png         # OpenROAD full routed layout with layer legend
+│   ├── 06_rtl_sim_gtkwave.png             # GTKWave RTL simulation waveform
+│   └── 07_rtl_sim_modelsim.png            # ModelSim RTL simulation waveform
 ├── docs/
 │   ├── technical_summary.md               # Results table, critical path notes, next steps
 │   └── rtl_schematic_quartus.pdf          # 5-page Quartus RTL Viewer schematic (reference only)
@@ -71,17 +79,26 @@ picorv32_sky130_pd/
 
 ---
 
-## Visual Proofs
+## Screenshots & Visual Proofs
 
-The captures currently available are OpenROAD layout exports from the baseline 100 MHz (10 ns) run. They are labeled honestly by tool and view rather than renamed as KLayout or OpenSTA screenshots.
+### 1. Full Layout (KLayout 0.30.0)
+![Full Layout in KLayout](proofs/01_full_layout_klayout.png)
 
-### OpenROAD Layout / Density View
-![OpenROAD Layout Density](proofs/01_openroad_layout_density.png)
+### 2. Placement & Power / Ground / Clock (OpenROAD)
+![OpenROAD Placement and Power](proofs/02_openroad_placement_power.png)
 
-### OpenROAD Routed Layout View
-![OpenROAD Routed Layout](proofs/02_openroad_routed_layout.png)
+### 3. Detailed Routing Zoom — `met2`–`met4` (KLayout 0.30.0)
+![Detailed Routing in KLayout](proofs/03_detailed_routing_klayout.png)
 
-*(Separate KLayout full-die/detailed-routing captures and an OpenSTA GUI timing screenshot are not included in this initial commit; the raw STA output is provided in [`reports/timing/picorv32_sta.rpt`](reports/timing/picorv32_sta.rpt).)*
+### 4. Baseline Timing Report — Hold MET / Setup WNS –1.10 ns (OpenSTA)
+![OpenSTA Timing Report](proofs/04_timing_report_opensta.png)
+
+### 5. Full Routed View with Layer Legend (OpenROAD GUI)
+![OpenROAD Routed GUI](proofs/05_openroad_routed_gui.png)
+
+### 6. RTL Simulation Waveforms
+![GTKWave RTL Simulation](proofs/06_rtl_sim_gtkwave.png)
+![ModelSim RTL Simulation](proofs/07_rtl_sim_modelsim.png)
 
 ---
 
@@ -89,7 +106,7 @@ The captures currently available are OpenROAD layout exports from the baseline 1
 
 1. Install **OpenLane** (or **OpenROAD**) with the **SkyWater 130nm PDK** (`sky130_fd_sc_hd`) via `open_pdks` / `volare`.
 2. Provide `rtl/picorv32.v` as the top-level design (`picorv32`), configure a `10 ns` clock on `clk`, target `50%` core utilization and `0.55` placement density, and run the RTL-to-GDSII flow (synthesis → floorplan/PDN → placement → CTS → routing → STA/DRC/LVS/GDS).
-3. To inspect or re-export the committed DEF in OpenROAD GUI:
+3. Inspect the committed DEF visually in **KLayout** (with Sky130 technology/LEF loaded) or **OpenROAD GUI**:
    ```bash
    openroad -gui scripts/export.tcl
    ```
@@ -101,7 +118,7 @@ The captures currently available are OpenROAD layout exports from the baseline 1
 
 - **Single timing corner:** Timing results reflect a single nominal OpenROAD/OpenSTA corner; multi-corner, OCV, and full sign-off STA have not been run.
 - **Open-source EDA flow:** Implemented with OpenLane / OpenROAD rather than commercial sign-off tools (e.g., Innovus/ICC2, PrimeTime, Calibre).
-- **Open setup timing violations:** At the 10 ns target period, baseline setup timing is **not closed** (`WNS –1.10 ns`, `TNS –44.85 ns`). The critical path is dominated by a high-fanout flop (`_14895_/Q`, fanout `267`).
+- **Open setup timing violations on baseline run:** At the 10 ns target period, baseline setup timing in `reports/timing/picorv32_sta.rpt` and `proofs/04_timing_report_opensta.png` is **not closed** (`WNS –1.10 ns`, `TNS –44.85 ns`). The critical path is dominated by a high-fanout flop (`_14895_/Q`, fanout `267`).
 - **Routing warnings present:** `reports/timing/picorv32_sta.rpt` logs `GRT-0026` (`Missing route to pin ...`) warnings up to OpenROAD's message limit (1,000 printed). These must be resolved before claiming tapeout readiness.
 - **Unverified DRC / missing GDS:** The source DRC file (`picorv32_drc_100mhz.rpt`) was 0 bytes, and final `.gds`, `.sdc`, OpenLane `config.json`, and Sky130/Yosys synthesis logs were not present in the source folders at commit time. No claim of DRC/LVS cleanliness is made.
 - **PDK collateral excluded:** SkyWater 130nm LEF/TLEF files are intentionally omitted from Git and should be obtained from the official `open_pdks` / `volare` distribution.

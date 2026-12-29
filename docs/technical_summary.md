@@ -63,4 +63,17 @@
 1. Resolve `GRT-0026` missing-route warnings and rerun global/detailed routing.
 2. Add high-fanout net repair / register cloning targeting `_14895_/Q` and verify setup closure (`WNS >= 0`, `TNS = 0`) at 10 ns across multiple corners (ss / tt / ff).
 3. Commit the exact `.sdc` constraints, OpenLane `config.json`, Yosys synthesis report, verified Magic/KLayout DRC & Netgen LVS reports, and final `.gds`.
-4. Add clean KLayout full-die/detailed-routing screenshots and an OpenSTA GUI capture to `proofs/`.
+
+## 6. Visual Verification Artifacts
+
+| Proof File | Description |
+| :--- | :--- |
+| `proofs/01_full_layout_klayout.png` | Full-die layout of `picorv32_100mhz.def` in KLayout 0.30.0 |
+| `proofs/02_openroad_placement_power.png` | OpenROAD placement, power, ground, and clock overlay (signal nets hidden) |
+| `proofs/03_detailed_routing_klayout.png` | Zoomed detailed routing view (`met2`–`met4`) in KLayout 0.30.0 |
+| `proofs/04_timing_report_opensta.png` | OpenSTA hold check (`+0.413 ns` MET) and setup summary (`WNS –1.10 ns`, `TNS –44.85 ns`) |
+| `proofs/05_openroad_routed_gui.png` | Full OpenROAD GUI routed layout with layer legend and scale bar |
+| `proofs/06_rtl_sim_gtkwave.png` | GTKWave RTL simulation waveform (`mem_addr` bus activity on `picorv32_core`) |
+| `proofs/07_rtl_sim_modelsim.png` | ModelSim 10.5b RTL simulation waveform for `testbench` |
+
+*(Note: A separate terminal banner screenshot claiming `Setup WNS 0.00 ns / TNS 0.00 ns / DRC Violations 0` without accompanying tool logs was intentionally omitted because it conflicts with the baseline OpenSTA report `picorv32_sta.rpt` and the empty 0-byte `picorv32_drc_100mhz.rpt` file.)*
